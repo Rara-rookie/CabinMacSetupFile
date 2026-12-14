@@ -4,26 +4,19 @@ set -eu
 root="$HOME/qwen4-korean"
 models="$root/models"
 usage() {
-  echo "사용법: ./start.sh [ -w | -c ] (기본값은 Q2_K 웹 모드)" >&2
-  echo "사용법: ./start.sh [-w | -c] [-숫자] (옵션 없이 실행하면 단계별 선택)" >&2
-  echo "예: ./start.sh -w -12 (12 × 1024 = 12288 토큰)" >&2
+  echo "사용법: $0 [-w | -c] [-숫자] (옵션 없이 실행하면 단계별 선택)" >&2
+  echo "예: $0 -w -12 (12 × 1024 = 12288 토큰)" >&2
   exit 2
 }
-[ "$#" -le 1 ] || usage
-case "${1--w}" in
 [ "$#" -le 2 ] || usage
-case "${1-}" in
-  "") [ "$#" -eq 0 ] || usage ;;
-  -w) app=llama-server ;;
-  -c) app=llama-cli ;;
-  *) usage ;;
-esac
-
-choice=1
 if [ "$#" -gt 0 ]; then
-  printf '1) Q2_K (27.9 GB)\n2) Q4_K_M (32.9 GB, 메모리 사용량 높음)\n'
-  printf '모델 선택 [1/2]: '
-  read -r choice
+  case "$1" in
+    -w) app=llama-server ;;
+    -c) app=llama-cli ;;
+    *) usage ;;
+  esac
+fi
+
 if [ "$#" -eq 2 ]; then
   [[ "$2" =~ ^-[1-9][0-9]{0,5}$ ]] || usage
   QWEN_CTX=$(( ${2#-} * 1024 ))
@@ -43,16 +36,13 @@ printf '1) Q2_K (27.9 GB)\n2) Q4_K_M (32.9 GB, 메모리 사용량 높음)\n'
 choose_two "모델 선택"
 case "$choice" in
   1) quant=Q2_K
-     ctx=4096
      ctx=${QWEN_CTX:-12288}
      model="$models/qwen4-korean.gguf"
      hash=4378ca88b07685679c23dc48b06b80ccd4ebbcfc562a97900f36f6e1101a0a5e ;;
   2) quant=Q4_K_M
-     ctx=2048
      ctx=${QWEN_CTX:-2048}
      model="$models/Qwen4-35B-A3B-Korean-Q4_K_M.gguf"
      hash=51d5e69d8ac6567d76f0d506394722b1fb99e497f59ab36c943367114f82cdd6 ;;
-  *) echo "1 또는 2를 입력하세요." >&2; exit 2 ;;
 esac
 
 if [ "$#" -eq 0 ]; then
