@@ -1,3 +1,4 @@
+alias d="cd /Users/roina11086058/Desktop"
 # 프로젝트 폴더에서 source /path/to/venv.sh [setup|on|off]
 # setup(기본값)은 의존성도 설치하고, on은 설치 단계를 건너뜁니다.
 if [[ -n ${ZSH_VERSION:-} && $ZSH_EVAL_CONTEXT != *:file ]] ||
