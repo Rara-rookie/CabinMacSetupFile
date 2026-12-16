@@ -19,7 +19,7 @@ _codyssey_venv() {
     esac
 
     if [[ -n ${VIRTUAL_ENV:-} && ( $VIRTUAL_ENV != "$dir" || -z ${_codyssey_active:-} ) ]]; then
-        echo '기존 가상환경을 먼저 deactivate 하세요.' >&2
+        echo '기존 가상환경을 먼저 deactivate 하세요.\nsource ./venv.sh off 또는 deactivate 를 터미널에 입력하세요' >&2
         return 1
     fi
 
