@@ -1,4 +1,4 @@
-alias d="cd /Users/roina11086058/Desktop"
+alias d='cd ~/Desktop'
 # 프로젝트 폴더에서 source /path/to/venv.sh [setup|on|off]
 # setup(기본값)은 의존성도 설치하고, on은 설치 단계를 건너뜁니다.
 if [[ -n ${ZSH_VERSION:-} && $ZSH_EVAL_CONTEXT != *:file ]] ||
@@ -75,6 +75,9 @@ sys.exit(not (sys.version_info[:2] == (3, 12) and sys.prefix != sys.base_prefix
         eval "$_codyssey_aliases"
         unset _codyssey_aliases _codyssey_active
         unset -f _codyssey_deactivate
+        if [[ -n ${_codyssey_uv_aliases:-} ]]; then
+            _codyssey_restore_uv_aliases
+        fi
     }
     printf '가상환경 활성화: %s\n' "$VIRTUAL_ENV"
 }
