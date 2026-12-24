@@ -1,4 +1,5 @@
 #!/bin/sh
+alias d='cd ~/Desktop'
 # zsh / Bash에서 source ./uv.sh 로 설정하고 source ./uv.sh off 로 alias를 복원합니다.
 if [ "${1:-}" = off ]; then
     if [ -n "${_codyssey_uv_aliases:-}" ] && [ -n "${_codyssey_active:-}" ]; then
