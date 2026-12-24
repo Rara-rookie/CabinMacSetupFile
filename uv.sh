@@ -32,6 +32,19 @@ _codyssey_install_uv() {
     export PATH="$bin_dir:$PATH"
 }
 
+_codyssey_upgrade_pip() {
+    local uv_dir prefix
+    uv_dir=$(command uv python dir 2>/dev/null) || uv_dir=
+    prefix=$(command python3.12 -I -c 'import sys; print(sys.prefix)') || return 1
+    # uv가 설치한 Python은 외부 관리 환경으로 표시되어 있어 옵션 없이는 pip가 거부합니다.
+    case "$prefix" in
+        "${uv_dir:-/nonexistent}"/*)
+            command python3.12 -I -m pip install --upgrade --break-system-packages pip ;;
+        *)
+            command python3.12 -I -m pip install --upgrade pip ;;
+    esac
+}
+
 _codyssey_setup_python() {
     local name saved python_bin
     _codyssey_install_uv || return 1
@@ -44,6 +57,7 @@ _codyssey_setup_python() {
         esac
     fi
     command python3.12 --version || return 1
+    _codyssey_upgrade_pip || echo 'pip 업그레이드에 실패해 기존 버전을 그대로 사용합니다.' >&2
 
     # 반복 실행해도 최초 백업을 유지합니다. venv가 이미 관리하는 alias는 건드리지 않습니다.
     [ -z "${_codyssey_active:-}" ] || return 0
@@ -67,9 +81,9 @@ _codyssey_setup_python() {
 }
 
 if _codyssey_setup_python; then
-    unset -f _codyssey_install_uv _codyssey_setup_python
+    unset -f _codyssey_install_uv _codyssey_upgrade_pip _codyssey_setup_python
 else
-    unset -f _codyssey_install_uv _codyssey_setup_python
+    unset -f _codyssey_install_uv _codyssey_upgrade_pip _codyssey_setup_python
     echo 'uv 또는 Python 3.12 설정에 실패했습니다.' >&2
     return 1 2>/dev/null || exit 1
 fi

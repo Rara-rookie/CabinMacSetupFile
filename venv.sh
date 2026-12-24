@@ -1,6 +1,6 @@
 alias d='cd ~/Desktop'
 # 프로젝트 폴더에서 source /path/to/venv.sh [setup|on|off]
-# setup(기본값)은 의존성도 설치하고, on은 설치 단계를 건너뜁니다.
+# setup(기본값)은 pip 업그레이드와 의존성 설치까지 하고, on은 설치 단계를 건너뜁니다.
 if [[ -n ${ZSH_VERSION:-} && $ZSH_EVAL_CONTEXT != *:file ]] ||
    [[ -n ${BASH_VERSION:-} && ${BASH_SOURCE[0]} == "$0" ]]; then
     echo '현재 터미널에서 source ./venv.sh 로 실행하세요.' >&2
@@ -40,6 +40,8 @@ sys.exit(not (sys.version_info[:2] == (3, 12) and sys.prefix != sys.base_prefix
     fi
 
     if [[ $action == setup ]]; then
+        "$dir/bin/python" -I -m pip install --upgrade pip ||
+            echo 'pip 업그레이드에 실패해 기존 버전을 그대로 사용합니다.' >&2
         for req in requirement.txt requirements.txt; do
             if [[ -f "$req" ]]; then
                 "$dir/bin/python" -I -m pip install -r "$req" || return 1
